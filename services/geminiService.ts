@@ -15,10 +15,11 @@ interface FetchCalorieInfoPayload {
 
 const getAiClient = (): GoogleGenAI => {
   if (!ai) {
-    if (!process.env.API_KEY) {
-      throw new Error("API_KEY environment variable is not set.");
+    const apiKey = localStorage.getItem('gemini_api_key');
+    if (!apiKey) {
+      throw new Error("Gemini API key not found. Please log in again and provide your key.");
     }
-    ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    ai = new GoogleGenAI({ apiKey });
   }
   return ai;
 };
@@ -288,5 +289,17 @@ Example for one plan in the array:
         throw new Error(`Failed to suggest meal plans: ${error.message}`);
     }
     throw new Error("An unknown error occurred while suggesting meal plans.");
+  }
+};
+
+export const validateApiKey = async (apiKey: string): Promise<boolean> => {
+  try {
+    const tempAi = new GoogleGenAI({ apiKey });
+    // A simple, low-cost call to check if the key is valid
+    await tempAi.models.list();
+    return true;
+  } catch (error) {
+    console.error("API key validation failed:", error);
+    return false;
   }
 };
